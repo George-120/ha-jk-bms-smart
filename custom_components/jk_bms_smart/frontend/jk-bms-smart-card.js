@@ -1,6 +1,6 @@
 /* JK BMS Smart cards — battery packs with their 16 prismatic cells, served by the jk_bms_smart integration. */
 (() => {
-  const VERSION = "1.3.0";
+  const VERSION = "1.4.0";
   const BASE = document.currentScript && document.currentScript.src
     ? new URL(".", document.currentScript.src).href
     : "/jk_bms_smart/";
@@ -923,6 +923,195 @@
 
   // ------------------------------------------------------------------ editor
 
+  // ------------------------------------------------------------------ 1.4: today card and notification card
+
+  const N_TEXT = {
+    en: {
+      today: "Today", charged: "Charged", discharged: "Discharged", peakIn: "Peak charge", peakOut: "Peak discharge", socRange: "Charge range",
+      eff: "Efficiency 30 d", avail: "Above reserve", toReserve: "Until reserve", fullAgo: "Full charge", daysAgo: "{d} days ago", todayFull: "today",
+      weakest: "Lowest pack", fw: "{n} firmware update(s) available from JK", noAdmin: "Only administrators can change these settings.",
+      loading: "Loading…", phones: "Send to", noPhones: "No notify service found. Install the Home Assistant app on your phone and sign in once.",
+      what: "What to report", limits: "Limits", when: "Quiet hours and reports", auto: "Automatic", recent: "Recent messages", none: "No messages yet.",
+      test: "Send test", testSent: "Test sent to {n} device(s).", testNone: "Choose a phone first.", day: "Daily report now", week: "Weekly report now",
+      mute: "Quiet for 8 hours", unmute: "Notifications on again", muted: "Quiet until {t}", quietNow: "Quiet hours now", activeNow: "{n} warning(s) active", allGood: "Nothing to report",
+      saved: "Saved", failed: "Not saved: {e}",
+      toggles: { notify_enabled: "Phone notifications", notify_persistent: "Also in Home Assistant", notify_resolved: "Also tell when solved", critical_push: "Urgent alarms with sound, also on silent",
+        quiet_hours: "Quiet hours", quiet_allow_critical: "Urgent alarms still come through", daily_report: "Daily report", weekly_report: "Weekly report (Sunday)",
+        daily_backup: "Back up BMS settings when they change", firmware_check: "Check for new JK firmware" },
+      times: { quiet_start: "Quiet from", quiet_end: "Quiet until", report_time: "Report at" },
+      nums: { alert_soc_low: "Almost empty below", alert_soc_high: "Well charged above", reserve_soc: "Reserve to keep", alert_delta_mv: "Cell difference above", alert_cell_low: "Cell too low below",
+        alert_cell_high: "Cell too high above", alert_temp_high: "Too warm above", alert_temp_low: "Too cold below", alert_soc_spread: "Pack difference above", alert_current_high: "Current per pack above",
+        alert_full_days: "Full charge needed after", alert_soh_low: "Health below", remind_hours: "Repeat urgent alarms (0 = once)" },
+      events: { offline: "Offline / connection lost", alarm: "BMS alarms", delta: "Cells drift apart", temp: "Too warm / cold", soc_low: "Almost empty", soc_high: "Well charged", full: "Full",
+        charge_blocked: "Charging switched off", discharge_blocked: "Discharging switched off", cell_low: "Cell too low", cell_high: "Cell too high", spread: "Packs differ", current_high: "High current",
+        heating: "Heater on", full_overdue: "Full charge needed", soh_low: "Health down", firmware: "New JK firmware", mismatch: "Different settings", settings_changed: "Setting changed" },
+    },
+    nl: {
+      today: "Vandaag", charged: "Geladen", discharged: "Ontladen", peakIn: "Piek laden", peakOut: "Piek ontladen", socRange: "Lading tussen",
+      eff: "Rendement 30 d", avail: "Boven reserve", toReserve: "Tot reserve", fullAgo: "Vol geladen", daysAgo: "{d} dagen geleden", todayFull: "vandaag",
+      weakest: "Leegste pakket", fw: "{n} firmware-update(s) van JK beschikbaar", noAdmin: "Alleen beheerders kunnen deze instellingen wijzigen.",
+      loading: "Laden…", phones: "Sturen naar", noPhones: "Geen meldingsdienst gevonden. Installeer de Home Assistant-app op je telefoon en log er één keer in.",
+      what: "Waarover melden", limits: "Grenswaarden", when: "Stille uren en rapporten", auto: "Automatisch", recent: "Laatste meldingen", none: "Nog geen meldingen.",
+      test: "Test sturen", testSent: "Test gestuurd naar {n} apparaat/apparaten.", testNone: "Kies eerst een telefoon.", day: "Dagrapport nu", week: "Weekrapport nu",
+      mute: "8 uur stil", unmute: "Meldingen weer aan", muted: "Stil tot {t}", quietNow: "Nu stille uren", activeNow: "{n} waarschuwing(en) actief", allGood: "Niets te melden",
+      saved: "Opgeslagen", failed: "Niet opgeslagen: {e}",
+      toggles: { notify_enabled: "Meldingen naar telefoon", notify_persistent: "Ook in Home Assistant", notify_resolved: "Ook melden als het voorbij is", critical_push: "Spoedalarmen met geluid, ook op stil",
+        quiet_hours: "Stille uren", quiet_allow_critical: "Spoedalarmen komen toch door", daily_report: "Dagrapport", weekly_report: "Weekrapport (zondag)",
+        daily_backup: "BMS-instellingen back-uppen als ze wijzigen", firmware_check: "Controleren op nieuwe JK-firmware" },
+      times: { quiet_start: "Stil vanaf", quiet_end: "Stil tot", report_time: "Rapport om" },
+      nums: { alert_soc_low: "Bijna leeg onder", alert_soc_high: "Goed gevuld boven", reserve_soc: "Reserve bewaren", alert_delta_mv: "Celverschil boven", alert_cell_low: "Cel te laag onder",
+        alert_cell_high: "Cel te hoog boven", alert_temp_high: "Te warm boven", alert_temp_low: "Te koud onder", alert_soc_spread: "Verschil pakketten boven", alert_current_high: "Stroom per pakket boven",
+        alert_full_days: "Vol laden nodig na", alert_soh_low: "Gezondheid onder", remind_hours: "Spoedalarm herhalen (0 = één keer)" },
+      events: { offline: "Offline / verbinding weg", alarm: "BMS-alarmen", delta: "Cellen lopen uiteen", temp: "Te warm / te koud", soc_low: "Bijna leeg", soc_high: "Goed gevuld", full: "Vol",
+        charge_blocked: "Laden uitgezet", discharge_blocked: "Ontladen uitgezet", cell_low: "Cel te laag", cell_high: "Cel te hoog", spread: "Pakketten verschillen", current_high: "Hoge stroom",
+        heating: "Verwarming aan", full_overdue: "Vol laden nodig", soh_low: "Gezondheid gedaald", firmware: "Nieuwe JK-firmware", mismatch: "Instellingen verschillen", settings_changed: "Instelling gewijzigd" },
+    },
+  };
+  N_TEXT.de = N_TEXT.en;
+
+  const langOf = (card) => ((card._config.language && card._config.language !== "auto" ? card._config.language : card._hass && card._hass.language) || "en").split("-")[0];
+
+  class JkTodayCard extends JkBase {
+    static getStubConfig(hass) {
+      return { entity: Object.keys(hass.states).find((id) => hass.states[id].attributes && hass.states[id].attributes.bank) || "" };
+    }
+
+    _render() {
+      if (!this._hass || !this._config) return;
+      const t = this._t; const n = N_TEXT[langOf(this)] || N_TEXT.en;
+      const attrs = this._stateAttrs(this._config.entity);
+      const b = attrs && attrs.bank;
+      if (!b) { this._shell(`<div class="empty">${t.noData}</div>`, null, t); return; }
+      const d = b.days_since_full;
+      const tile = (label, value) => `<div><span>${label}</span><b>${value}</b></div>`;
+      const tiles = [
+        tile(n.charged, `${num(b.charged_today_kwh, 1)} kWh`), tile(n.discharged, `${num(b.discharged_today_kwh, 1)} kWh`),
+        tile(n.peakIn, fmtPower(b.peak_charge_today)), tile(n.peakOut, fmtPower(b.peak_discharge_today)),
+        tile(n.socRange, b.soc_min_today == null ? "–" : `${num(b.soc_min_today)}–${num(b.soc_max_today)} %`),
+        tile(n.avail, `${num(b.available_kwh, 1)} kWh`), tile(n.toReserve, fmtDur(b.minutes_to_reserve, t)),
+        tile(n.eff, b.efficiency == null ? "–" : `${num(b.efficiency, 1)} %`),
+        tile(n.fullAgo, d == null ? "–" : d < 1 ? n.todayFull : n.daysAgo.replace("{d}", num(d))),
+        tile(n.weakest, esc(b.weakest_pack || "–")),
+      ].join("");
+      const fw = b.firmware_updates ? `<div class="nbanner">${n.fw.replace("{n}", b.firmware_updates)}</div>` : "";
+      this._shell(`<div class="ntitle">${n.today}</div><div class="ntiles">${tiles}</div>${fw}`, attrs, t);
+    }
+  }
+
+  const NUM_KEYS = ["alert_soc_low", "alert_soc_high", "reserve_soc", "alert_delta_mv", "alert_cell_low", "alert_cell_high", "alert_temp_high",
+    "alert_temp_low", "alert_soc_spread", "alert_current_high", "alert_full_days", "alert_soh_low"];
+
+  class JkNotifyCard extends JkBase {
+    static getStubConfig(hass) {
+      return { entity: Object.keys(hass.states).find((id) => hass.states[id].attributes && hass.states[id].attributes.bank) || "" };
+    }
+
+    set hass(hass) {
+      const first = !this._hass;
+      this._hass = hass;
+      if (first) { this._render(); this._load(); return; }
+      if (Date.now() - (this._loaded || 0) > 30000) this._load();
+    }
+
+    async _load() {
+      if (!this._hass || !this._hass.user || !this._hass.user.is_admin || this._busy) return;
+      this._loaded = Date.now();
+      try {
+        this._data = await this._hass.callWS({ type: "jk_bms_smart/notify_get", entity_id: this._config.entity });
+      } catch (e) { this._msg = (e && e.message) || String(e); }
+      // never redraw under someone's fingers
+      const active = this.shadowRoot.activeElement;
+      if (!active || active.tagName !== "INPUT") this._render();
+    }
+
+    async _save(options) {
+      this._busy = true;
+      const n = N_TEXT[langOf(this)] || N_TEXT.en;
+      try {
+        const res = await this._hass.callWS({ type: "jk_bms_smart/notify_set", entity_id: this._config.entity, options });
+        this._data.options = res.options;
+        this._msg = n.saved;
+      } catch (e) { this._msg = n.failed.replace("{e}", (e && e.message) || e); }
+      this._busy = false;
+      this._render();
+    }
+
+    async _act(action) {
+      const n = N_TEXT[langOf(this)] || N_TEXT.en;
+      try {
+        const res = await this._hass.callWS({ type: "jk_bms_smart/notify_action", entity_id: this._config.entity, action });
+        if (action === "test") this._msg = res.sent ? n.testSent.replace("{n}", res.sent) : n.testNone;
+      } catch (e) { this._msg = (e && e.message) || String(e); }
+      this._loaded = 0;
+      setTimeout(() => this._load(), 500);
+    }
+
+    setConfig(config) {
+      super.setConfig(config);
+      if (this._bound) return;
+      this._bound = true;
+      this.shadowRoot.addEventListener("change", (e) => {
+        const el = e.target;
+        if (!el.dataset || !el.dataset.key || !this._data) return;
+        const value = el.type === "time" ? el.value : Number(String(el.value).replace(",", "."));
+        if (el.value === "" || (typeof value === "number" && isNaN(value))) return;
+        this._save({ [el.dataset.key]: value });
+      });
+    }
+
+    _onClick(e) {
+      const el = e.target.closest("[data-act]");
+      if (!el || !this._data) { super._onClick(e); return; }
+      const o = this._data.options; const act = el.dataset.act; const key = el.dataset.key;
+      if (act === "ntog") this._save({ [key]: !o[key] });
+      else if (act === "nlist") {
+        const set = new Set(o[key]);
+        if (set.has(el.dataset.v)) set.delete(el.dataset.v); else set.add(el.dataset.v);
+        this._save({ [key]: [...set] });
+      } else if (act === "ndo") this._act(el.dataset.v);
+      else super._onClick(e);
+    }
+
+    _render() {
+      if (!this._hass || !this._config) return;
+      const t = this._t; const n = N_TEXT[langOf(this)] || N_TEXT.en;
+      if (this._hass.user && !this._hass.user.is_admin) { this._shell(`<div class="empty">${n.noAdmin}</div>`, null, t); return; }
+      const d = this._data;
+      if (!d) { this._shell(`<div class="empty">${this._msg ? esc(this._msg) : n.loading}</div>`, null, t); return; }
+      const o = d.options;
+      const toggle = (key) => `<div class="srow2"><span>${n.toggles[key]}</span><button class="tog ${o[key] ? "on" : ""}" data-act="ntog" data-key="${key}" aria-pressed="${!!o[key]}" aria-label="${n.toggles[key]}"><i></i></button></div>`;
+      const number = (key) => {
+        const [min, max, step, unit] = d.limits[key];
+        return `<div class="srow2"><span>${n.nums[key]}</span><label class="nfield"><input type="number" data-key="${key}" value="${o[key]}" min="${min}" max="${max}" step="${step}" aria-label="${n.nums[key]}"><small>${unit}</small></label></div>`;
+      };
+      const time = (key) => `<div class="srow2"><span>${n.times[key]}</span><label class="nfield"><input type="time" data-key="${key}" value="${String(o[key]).slice(0, 5)}" aria-label="${n.times[key]}"></label></div>`;
+      const chip = (key, v, label) => `<button class="schip ${o[key].includes(v) ? "sel" : ""}" data-act="nlist" data-key="${key}" data-v="${esc(v)}" aria-pressed="${o[key].includes(v)}">${esc(label)}</button>`;
+      const phones = d.targets.length
+        ? `<div class="schips">${d.targets.map((x) => chip("notify_targets", x, x.replace(/^mobile_app_/, "📱 ").replace(/_/g, " "))).join("")}</div>`
+        : `<div class="empty">${n.noPhones}</div>`;
+      const state = d.mute_until ? n.muted.replace("{t}", new Date(d.mute_until * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))
+        : d.quiet_now ? n.quietNow : d.active.length ? n.activeNow.replace("{n}", d.active.length) : n.allGood;
+      const btn = (v, label) => `<button class="nbtn" data-act="ndo" data-v="${v}">${label}</button>`;
+      const log = d.log.length ? d.log.slice(0, 12).map((x) => `<div class="nlog ${x.resolved ? "ok" : x.critical ? "crit" : ""}">
+          <time>${esc(new Date(x.time).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</time>
+          <b>${esc(x.title)}</b><p>${esc(x.message).replace(/\n/g, "<br>")}</p></div>`).join("") : `<div class="empty">${n.none}</div>`;
+      this._shell(`
+        <div class="ntitle">${state}</div>
+        ${this._msg ? `<div class="nbanner">${esc(this._msg)}</div>` : ""}
+        <div class="nbtns">${btn("test", n.test)}${d.mute_until ? btn("unmute", n.unmute) : btn("mute", n.mute)}${btn("report_day", n.day)}${btn("report_week", n.week)}</div>
+        <div class="sgtitle">${n.phones}</div>${phones}
+        ${toggle("notify_enabled")}${toggle("notify_persistent")}${toggle("notify_resolved")}
+        <div class="sgtitle">${n.what}</div><div class="schips wrap">${d.events.map((x) => chip("notify_events", x, n.events[x] || x)).join("")}</div>
+        <div class="sgtitle">${n.limits}</div>${NUM_KEYS.map(number).join("")}
+        <div class="sgtitle">${n.when}</div>
+        ${toggle("quiet_hours")}${time("quiet_start")}${time("quiet_end")}${toggle("quiet_allow_critical")}${toggle("critical_push")}${number("remind_hours")}
+        ${toggle("daily_report")}${toggle("weekly_report")}${time("report_time")}
+        <div class="sgtitle">${n.auto}</div>${toggle("daily_backup")}${toggle("firmware_check")}
+        <div class="sgtitle">${n.recent}</div>${log}
+      `, null, t);
+    }
+  }
+
   class JkEditor extends HTMLElement {
     setConfig(config) { this._config = config; this._render(); }
     set hass(hass) { this._hass = hass; this._render(); }
@@ -1547,6 +1736,23 @@
     .smsg.bad { background:rgba(255,92,97,.12); border:1px solid rgba(255,92,97,.45); }
     .sgroup { background:var(--panel); border-radius:14px; padding:6px 12px; margin-bottom:10px; }
     .sgtitle { font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding:8px 0 4px; }
+    .ntitle { font-size:1.05rem; font-weight:600; margin:0 0 10px; }
+    .ntiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; }
+    .ntiles div { background:var(--panel); border-radius:12px; padding:8px 10px; display:flex; flex-direction:column; gap:2px; min-width:0; }
+    .ntiles span { font-size:.72rem; color:var(--muted); }
+    .ntiles b { font-size:1.02rem; font-weight:600; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .nbanner { background:color-mix(in srgb, var(--accent) 14%, transparent); border:1px solid var(--accent); border-radius:12px; padding:8px 12px; margin:10px 0 0; font-size:.84rem; }
+    .nbtns { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
+    .nbtn { background:var(--accent); color:#06121F; border:0; border-radius:8px; padding:8px 12px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer; }
+    .schips.wrap { display:flex; flex-wrap:wrap; }
+    .nfield { display:flex; align-items:center; gap:6px; justify-self:end; }
+    .nfield input { width:96px; box-sizing:border-box; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 8px; font:inherit; text-align:right; color-scheme:dark; }
+    ha-card.light .nfield input { color-scheme:light; }
+    .nfield small { color:var(--muted); font-size:.74rem; min-width:24px; }
+    .nlog { border-left:3px solid var(--accent); background:var(--panel); border-radius:8px; padding:7px 10px; margin:0 0 6px; }
+    .nlog.ok { border-left-color:#45D69A; } .nlog.crit { border-left-color:#FF5C61; }
+    .nlog time { font-size:.68rem; color:var(--muted); display:block; }
+    .nlog b { font-size:.84rem; font-weight:600; } .nlog p { margin:2px 0 0; font-size:.78rem; color:var(--muted); line-height:1.35; }
     .srow2 { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:.86rem; }
     .srow2 > span:first-child { min-width:0; overflow-wrap:anywhere; hyphens:auto; -webkit-hyphens:auto; line-height:1.3; }
     .sgtitle + .srow2 { border-top:0; }
@@ -1648,6 +1854,8 @@
     ["jk-bms-smart-bank-card", JkBankCard],
     ["jk-bms-smart-settings-card", JkSettingsCard],
     ["jk-bms-smart-chart-card", JkChartCard],
+    ["jk-bms-smart-today-card", JkTodayCard],
+    ["jk-bms-smart-notify-card", JkNotifyCard],
     ["jk-bms-smart-card-editor", JkEditor],
   ];
   const register = () => {
@@ -1664,6 +1872,8 @@
     ["jk-bms-smart-bank-card", "JK BMS Smart – Accubank / Battery bank", "All packs together: charge, power, lowest/highest cell."],
     ["jk-bms-smart-settings-card", "JK BMS Smart – Instellingen / Settings", "Change BMS settings per pack or for all packs at once, make packs equal, back up and restore."],
     ["jk-bms-smart-chart-card", "JK BMS Smart – Grafieken / Charts", "Charge, power, all cells, cell difference, temperature, energy per day and pack health over 6 hours to a year."],
+    ["jk-bms-smart-today-card", "JK BMS Smart – Vandaag / Today", "Charged and discharged today, peaks, reserve, efficiency and last full charge."],
+    ["jk-bms-smart-notify-card", "JK BMS Smart – Meldingen / Notifications", "Choose phones, what to report, limits, quiet hours and reports; see recent messages."],
   ]) {
     if (!window.customCards.some((c) => c.type === type)) {
       window.customCards.push({ type, name, description, preview: true, documentationURL: "https://github.com/George-120/ha-jk-bms-smart" });

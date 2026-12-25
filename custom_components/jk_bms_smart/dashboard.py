@@ -26,11 +26,11 @@ DASHBOARD_ICON = "mdi:battery-high"
 STORE_KEY = f"{DOMAIN}.dashboards"
 
 TEXT = {
-    "nl": {"title": "Thuisaccu", "packs": "Accupakketten", "bank": "Accubank", "cells": "Cellen", "sub": "JK BMS via RS485",
+    "nl": {"notify": "Meldingen", "today": "Vandaag", "title": "Thuisaccu", "packs": "Accupakketten", "bank": "Accubank", "cells": "Cellen", "sub": "JK BMS via RS485",
            "settings": "Instellingen", "charts": "Grafieken", "b_soc": "Lading", "b_power": "Vermogen", "b_energy": "Opgeslagen", "b_delta": "Celverschil"},
-    "en": {"title": "Home battery", "packs": "Battery packs", "bank": "Battery bank", "cells": "Cells", "sub": "JK BMS over RS485",
+    "en": {"notify": "Notifications", "today": "Today", "title": "Home battery", "packs": "Battery packs", "bank": "Battery bank", "cells": "Cells", "sub": "JK BMS over RS485",
            "settings": "Settings", "charts": "Charts", "b_soc": "Charge", "b_power": "Power", "b_energy": "Stored", "b_delta": "Cell delta"},
-    "de": {"title": "Heimspeicher", "packs": "Akkupacks", "bank": "Akkubank", "cells": "Zellen", "sub": "JK BMS über RS485",
+    "de": {"notify": "Meldungen", "today": "Heute", "title": "Heimspeicher", "packs": "Akkupacks", "bank": "Akkubank", "cells": "Zellen", "sub": "JK BMS über RS485",
            "settings": "Einstellungen", "charts": "Diagramme", "b_soc": "Ladung", "b_power": "Leistung", "b_energy": "Gespeichert", "b_delta": "Zelldifferenz"},
 }
 
@@ -74,6 +74,8 @@ def build_dashboard(manager: JkBmsManager) -> dict[str, Any]:
              "dense_section_placement": True, "header": header, "badges": badges,
              "sections": [{"type": "grid", "column_span": 3, "cards": [heading(t["bank"], "mdi:home-battery"),
                                                                        {"type": "custom:jk-bms-smart-bank-card", "entity": bank}]},
+                          {"type": "grid", "column_span": 3, "cards": [heading(t["today"], "mdi:calendar-today"),
+                                                                       {"type": "custom:jk-bms-smart-today-card", "entity": bank}]},
                           *packs]},
             {"title": t["cells"], "path": "cellen", "icon": "mdi:view-grid-outline", "type": "sections", "max_columns": 3,
              "header": header,
@@ -90,6 +92,10 @@ def build_dashboard(manager: JkBmsManager) -> dict[str, Any]:
              "header": header,
              "sections": [{"type": "grid", "cards": [heading(t["settings"], "mdi:tune-variant"),
                                                      {"type": "custom:jk-bms-smart-settings-card", "entity": bank}]}]},
+            {"title": t["notify"], "path": "meldingen", "icon": "mdi:bell-outline", "type": "sections", "max_columns": 2,
+             "header": header,
+             "sections": [{"type": "grid", "cards": [heading(t["notify"], "mdi:bell-outline"),
+                                                     {"type": "custom:jk-bms-smart-notify-card", "entity": bank}]}]},
         ],
     }
 

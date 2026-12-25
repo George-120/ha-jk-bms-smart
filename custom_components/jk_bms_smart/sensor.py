@@ -124,6 +124,45 @@ UNIT_SENSORS: tuple[UnitSensor, ...] = (
 )
 
 
+def _x(key: str) -> Callable[[BmsState, JkBmsManager], Any]:
+    return lambda s, m: m.pack_extra(s.address).get(key)
+
+
+def _ts(value: float | None) -> Any:
+    from homeassistant.util import dt as dt_util
+
+    return None if value is None else dt_util.utc_from_timestamp(value)
+
+
+KWH = dict(device_class=SensorDeviceClass.ENERGY, native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+           state_class=SensorStateClass.TOTAL_INCREASING, suggested_display_precision=2)
+W = dict(device_class=SensorDeviceClass.POWER, native_unit_of_measurement=UnitOfPower.WATT,
+         state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=0)
+STATUS = dict(device_class=SensorDeviceClass.ENUM, options=["idle", "charging", "discharging"])
+
+UNIT_SENSORS += (
+    UnitSensor(key="status", icon="mdi:battery-sync-outline", value=_x("status"), **STATUS),
+    UnitSensor(key="c_rate", native_unit_of_measurement="C", state_class=SensorStateClass.MEASUREMENT,
+               suggested_display_precision=2, icon="mdi:speedometer", value=_x("c_rate")),
+    UnitSensor(key="temperature_max", value=_x("temp_max"), **T),
+    UnitSensor(key="charged_today", value=_x("charged_today_kwh"), **KWH),
+    UnitSensor(key="discharged_today", value=_x("discharged_today_kwh"), **KWH),
+    UnitSensor(key="peak_charge_today", value=_x("peak_charge_today"), **W),
+    UnitSensor(key="peak_discharge_today", value=_x("peak_discharge_today"), **W),
+    UnitSensor(key="soc_min_today", native_unit_of_measurement=PERCENTAGE, icon="mdi:battery-low", value=_x("soc_min_today")),
+    UnitSensor(key="soc_max_today", native_unit_of_measurement=PERCENTAGE, icon="mdi:battery-high", value=_x("soc_max_today")),
+    UnitSensor(key="last_full", device_class=SensorDeviceClass.TIMESTAMP, icon="mdi:battery-check",
+               value=lambda s, m: _ts(m.pack_extra(s.address)["last_full"])),
+    UnitSensor(key="days_since_full", native_unit_of_measurement=UnitOfTime.DAYS, suggested_display_precision=0,
+               icon="mdi:calendar-clock", value=_x("days_since_full")),
+    UnitSensor(key="available_energy", device_class=SensorDeviceClass.ENERGY_STORAGE, native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+               state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=2, value=_x("available_kwh")),
+    UnitSensor(key="resistance_max", native_unit_of_measurement=MOHM, suggested_display_precision=1, icon="mdi:omega",
+               value=_x("resistance_max"), **DIAG),
+    UnitSensor(key="resistance_max_cell", icon="mdi:numeric", value=_x("resistance_max_cell"), **DIAG),
+)
+
+
 @dataclass(frozen=True, kw_only=True)
 class BankSensor(SensorEntityDescription):
     field: str
@@ -160,6 +199,30 @@ BANK_SENSORS: tuple[BankSensor, ...] = (
     BankSensor(key="bank_time_to_empty", field="time_to_empty_min", device_class=SensorDeviceClass.DURATION,
                native_unit_of_measurement=UnitOfTime.MINUTES, suggested_unit_of_measurement=UnitOfTime.HOURS,
                suggested_display_precision=1, icon="mdi:battery-clock-outline"),
+)
+
+BANK_SENSORS += (
+    BankSensor(key="bank_status", field="status", icon="mdi:battery-sync-outline", **STATUS),
+    BankSensor(key="bank_c_rate", field="c_rate", native_unit_of_measurement="C", state_class=SensorStateClass.MEASUREMENT,
+               suggested_display_precision=2, icon="mdi:speedometer"),
+    BankSensor(key="bank_temperature_min", field="temp_min", **T),
+    BankSensor(key="bank_charged_today", field="charged_today_kwh", **KWH),
+    BankSensor(key="bank_discharged_today", field="discharged_today_kwh", **KWH),
+    BankSensor(key="bank_peak_charge_today", field="peak_charge_today", **W),
+    BankSensor(key="bank_peak_discharge_today", field="peak_discharge_today", **W),
+    BankSensor(key="bank_soc_min_today", field="soc_min_today", native_unit_of_measurement=PERCENTAGE, icon="mdi:battery-low"),
+    BankSensor(key="bank_soc_max_today", field="soc_max_today", native_unit_of_measurement=PERCENTAGE, icon="mdi:battery-high"),
+    BankSensor(key="bank_efficiency", field="efficiency", native_unit_of_measurement=PERCENTAGE,
+               state_class=SensorStateClass.MEASUREMENT, icon="mdi:swap-horizontal-circle-outline"),
+    BankSensor(key="bank_available_energy", field="available_kwh", device_class=SensorDeviceClass.ENERGY_STORAGE,
+               native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR, state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=2),
+    BankSensor(key="bank_time_to_reserve", field="minutes_to_reserve", device_class=SensorDeviceClass.DURATION,
+               native_unit_of_measurement=UnitOfTime.MINUTES, suggested_unit_of_measurement=UnitOfTime.HOURS,
+               suggested_display_precision=1, icon="mdi:timer-sand"),
+    BankSensor(key="bank_weakest_pack", field="weakest_pack", icon="mdi:battery-alert-variant-outline"),
+    BankSensor(key="bank_days_since_full", field="days_since_full", native_unit_of_measurement=UnitOfTime.DAYS,
+               suggested_display_precision=0, icon="mdi:calendar-clock"),
+    BankSensor(key="bank_firmware_updates", field="firmware_updates", icon="mdi:update", state_class=SensorStateClass.MEASUREMENT),
 )
 
 

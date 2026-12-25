@@ -493,8 +493,9 @@ class JkBus:
 
     async def _run(self) -> None:
         backoff = 5
-        last_settings = 0.0
-        last_info = 0.0
+        # "never yet": monotonic() starts near 0 after a reboot of the machine
+        last_settings = float("-inf")
+        last_info = float("-inf")
         while True:
             if self._paused:
                 await asyncio.sleep(1)

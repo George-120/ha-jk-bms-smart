@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import JkBmsConfigEntry
+from .const import OPT_FIRMWARE_CHECK
 from .entity import JkEntity
 from .manager import JkBmsManager
 
@@ -47,6 +48,8 @@ class JkFirmwareUpdate(JkEntity, UpdateEntity):
     @property
     def latest_version(self) -> str | None:
         fw = self.manager.firmware_for(self.address)
+        if not self.manager.option(OPT_FIRMWARE_CHECK, True):
+            return self.installed_version  # check switched off: nothing to report
         return fw["latest"] if fw else None
 
     @property

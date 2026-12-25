@@ -125,3 +125,38 @@ reset_cell_statistics:
       selector:
         entity:
           integration: jk_bms_smart
+send_report:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: jk_bms_smart
+    period:
+      default: day
+      selector:
+        select:
+          options:
+            - day
+            - week
+mute_notifications:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: jk_bms_smart
+    hours:
+      default: 8
+      selector:
+        number:
+          min: 0
+          max: 168
+          unit_of_measurement: h
+test_notification:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: jk_bms_smart

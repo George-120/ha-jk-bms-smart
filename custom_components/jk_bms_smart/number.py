@@ -1,4 +1,4 @@
-"""Protection and balancer settings per BMS as number entities (only when changes are switched on)."""
+"""Numbers: alert limits of the integration, plus the BMS settings when changes are switched on."""
 
 from __future__ import annotations
 
@@ -8,8 +8,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import JkBmsConfigEntry
+from .const import NUMBER_LIMITS, OPT_DELTA_MV, OPT_RESERVE_SOC, OPT_SOC_HIGH, OPT_SOC_LOW, OPT_TEMP_HIGH
 from .entity import JkEntity
 from .manager import JkBmsManager
+from .options import current_options
 from .protocol import WRITABLE
 
 V = (NumberDeviceClass.VOLTAGE, UnitOfElectricPotential.VOLT, 0.001)
@@ -32,8 +34,18 @@ OPTIONAL = {"charge_otpr", "discharge_otpr", "charge_utpr", "mos_otpr", "charge_
             "discharge_ocp_delay", "discharge_ocp_recovery", "scp_recovery", "smart_sleep_voltage"}
 
 
+OPTION_NUMBERS = {
+    OPT_RESERVE_SOC: "mdi:battery-lock",
+    OPT_SOC_LOW: "mdi:battery-alert-variant-outline",
+    OPT_SOC_HIGH: "mdi:battery-arrow-up-outline",
+    OPT_DELTA_MV: "mdi:arrow-expand-vertical",
+    OPT_TEMP_HIGH: "mdi:thermometer-alert",
+}
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: JkBmsConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     manager = entry.runtime_data
+    async_add_entities(JkOptionNumber(manager, key, icon) for key, icon in OPTION_NUMBERS.items())
     if not manager.allow_changes:
         return
     async_add_entities(JkNumber(manager, unit.address, key) for unit in manager.units for key in NUMBERS)
@@ -69,3 +81,30 @@ class JkNumber(JkEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         await self.manager.async_write(self.address, self.setting, value)
+
+
+class JkOptionNumber(JkEntity, NumberEntity):
+    """A limit of the integration itself (not of the BMS)."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, manager: JkBmsManager, key: str, icon: str) -> None:
+        super().__init__(manager, key, None)
+        low, high, step, unit = NUMBER_LIMITS[key]
+        self._attr_icon = icon
+        self._attr_native_min_value = low
+        self._attr_native_max_value = high
+        self._attr_native_step = step
+        self._attr_native_unit_of_measurement = unit
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> float:
+        return current_options(self.manager.entry.options)[self.key]
+
+    async def async_set_native_value(self, value: float) -> None:
+        self.manager.set_option(self.key, int(value) if float(value).is_integer() else value)

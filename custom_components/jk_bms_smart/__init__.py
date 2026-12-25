@@ -16,12 +16,12 @@ from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
 from .bus import BusError, PortBusy
-from .const import BACKUP_DIR, CARD_BASE, CARD_URL, DOMAIN, VERSION
+from .const import BACKUP_DIR, CARD_BASE, CARD_URL, DOMAIN, LIVE_OPTIONS, VERSION
 from .manager import JkBmsManager
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SWITCH, Platform.NUMBER, Platform.UPDATE]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SWITCH, Platform.NUMBER, Platform.UPDATE, Platform.BUTTON]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -160,6 +160,32 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             manager.health.reset(a)
         manager._flush()  # noqa: SLF001
 
+    def _managers(call: ServiceCall) -> list[JkBmsManager]:
+        entry_id = call.data.get(ATTR_CONFIG_ENTRY)
+        found = [e.runtime_data for e in hass.config_entries.async_loaded_entries(DOMAIN) if entry_id in (None, e.entry_id)]
+        if not found:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_bus")
+        return found
+
+    async def _send_report(call: ServiceCall) -> None:
+        for manager in _managers(call):
+            manager.alerts.send_report(7 if call.data["period"] == "week" else 1)
+
+    async def _mute(call: ServiceCall) -> None:
+        for manager in _managers(call):
+            manager.alerts.mute(call.data["hours"])
+
+    async def _test(call: ServiceCall) -> ServiceResponse:
+        return {"sent": sum(manager.alerts.test() for manager in _managers(call))}
+
+    entry_field = {vol.Optional(ATTR_CONFIG_ENTRY): cv.string}
+    async_register_admin_service(hass, DOMAIN, "send_report", _send_report,
+                                 schema=vol.Schema({**entry_field, vol.Optional("period", default="day"): vol.In(["day", "week"])}))
+    async_register_admin_service(hass, DOMAIN, "mute_notifications", _mute,
+                                 schema=vol.Schema({**entry_field, vol.Optional("hours", default=8): vol.All(vol.Coerce(float), vol.Range(0, 168))}))
+    async_register_admin_service(hass, DOMAIN, "test_notification", _test, schema=vol.Schema(entry_field),
+                                 supports_response=SupportsResponse.OPTIONAL)
+
     entity_schema = vol.Schema({vol.Required("entity_id"): cv.entity_id})
     for name, handler, schema, response in (
         (SERVICE_COPY, _copy_settings, vol.Schema({
@@ -208,12 +234,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: JkBmsConfigEntry) -> boo
             translation_domain=DOMAIN, translation_key="port_error", translation_placeholders={"error": str(err)}
         ) from err
     entry.runtime_data = manager
+    manager.reload_key = _reload_key(entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
 
 
+def _reload_key(entry: ConfigEntry) -> str:
+    """Everything that needs a fresh bus / new entities when it changes."""
+    options = {k: v for k, v in entry.options.items() if k not in LIVE_OPTIONS}
+    return repr((entry.title, dict(entry.data), sorted(options.items())))
+
+
 async def _async_reload(hass: HomeAssistant, entry: JkBmsConfigEntry) -> None:
+    if _reload_key(entry) == entry.runtime_data.reload_key:
+        entry.runtime_data._flush()  # noqa: SLF001 - notification options apply at once
+        return
     await hass.config_entries.async_reload(entry.entry_id)
 
 

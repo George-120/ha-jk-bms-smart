@@ -23,29 +23,46 @@ from .const import (
     CONF_HOST,
     CONF_PORT,
     CONF_UNITS,
-    DEFAULT_DELTA_MV,
-    DEFAULT_NOTIFY_EVENTS,
     DEFAULT_POLL_INTERVAL,
-    DEFAULT_SOC_LOW,
     DEFAULT_STALE_AFTER,
-    DEFAULT_TEMP_HIGH,
-    DEFAULT_TEMP_LOW,
     DOMAIN,
     NAME,
     NOTIFY_EVENTS,
+    NUMBER_LIMITS,
     OPT_ALLOW_CHANGES,
+    OPT_AUTO_BACKUP,
+    OPT_CELL_HIGH,
+    OPT_CELL_LOW,
+    OPT_CRITICAL_PUSH,
+    OPT_CURRENT_HIGH,
+    OPT_DAILY_REPORT,
     OPT_DELTA_MV,
+    OPT_FIRMWARE_CHECK,
+    OPT_FULL_DAYS,
+    OPT_NOTIFY_ENABLED,
     OPT_NOTIFY_EVENTS,
     OPT_NOTIFY_PERSISTENT,
     OPT_NOTIFY_RESOLVED,
     OPT_NOTIFY_TARGETS,
+    OPT_POLL_INTERVAL,
+    OPT_QUIET,
+    OPT_QUIET_CRITICAL,
+    OPT_QUIET_END,
+    OPT_QUIET_START,
+    OPT_REMIND_HOURS,
+    OPT_REPORT_TIME,
+    OPT_RESERVE_SOC,
+    OPT_SOC_HIGH,
     OPT_SOC_LOW,
+    OPT_SOH_LOW,
+    OPT_SPREAD,
+    OPT_STALE_AFTER,
     OPT_TEMP_HIGH,
     OPT_TEMP_LOW,
-    OPT_POLL_INTERVAL,
-    OPT_STALE_AFTER,
+    OPT_WEEKLY_REPORT,
     RS485_HINTS,
 )
+from .options import current_options, notify_targets
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -263,45 +280,71 @@ class JkBmsOptionsFlow(OptionsFlow):
         self._error: str | None = None
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["dashboard", "names", "settings", "notifications", "rescan"])
+        return self.async_show_menu(step_id="init", menu_options=["dashboard", "notifications", "limits", "quiet", "names", "settings", "rescan"])
+
+    def _number(self, key: str) -> selector.NumberSelector:
+        low, high, step, unit = NUMBER_LIMITS[key]
+        return selector.NumberSelector(selector.NumberSelectorConfig(
+            min=low, max=high, step=step, unit_of_measurement=unit, mode=selector.NumberSelectorMode.BOX))
+
+    def _page(self, step: str, keys: tuple[str, ...]) -> ConfigFlowResult:
+        now = current_options(self.config_entry.options)
+        schema: dict[Any, Any] = {}
+        for key in keys:
+            if key in NUMBER_LIMITS:
+                field: Any = self._number(key)
+            elif key in (OPT_QUIET_START, OPT_QUIET_END, OPT_REPORT_TIME):
+                field = selector.TimeSelector()
+            else:
+                field = selector.BooleanSelector()
+            schema[vol.Required(key, default=now[key])] = field
+        return self.async_show_form(step_id=step, data_schema=vol.Schema(schema))
+
+    def _save(self, user_input: dict[str, Any]) -> ConfigFlowResult:
+        return self.async_create_entry(data={**self.config_entry.options, **user_input})
 
     async def async_step_notifications(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        opts = self.config_entry.options
         if user_input is not None:
             test = user_input.pop("send_test", False)
             manager = getattr(self.config_entry, "runtime_data", None)
             if test and manager is not None:
                 manager.alerts.test(user_input.get(OPT_NOTIFY_TARGETS) or [])
-            return self.async_create_entry(data={**opts, **user_input})
-        services = sorted(self.hass.services.async_services_for_domain("notify"))
-        targets = [s for s in services if s not in ("notify", "persistent_notification", "send_message")]
-        # mobile apps first: those are phones
-        targets.sort(key=lambda s: (not s.startswith("mobile_app_"), s))
-        current = [t for t in opts.get(OPT_NOTIFY_TARGETS, []) if t in targets]
-        num = lambda lo, hi, step, unit: selector.NumberSelector(  # noqa: E731
-            selector.NumberSelectorConfig(min=lo, max=hi, step=step, unit_of_measurement=unit, mode=selector.NumberSelectorMode.BOX))
+            return self._save(user_input)
+        now = current_options(self.config_entry.options)
+        targets = notify_targets(self.hass)
+        current = [t for t in now[OPT_NOTIFY_TARGETS] if t in targets]
         return self.async_show_form(
             step_id="notifications",
             data_schema=vol.Schema(
                 {
+                    vol.Required(OPT_NOTIFY_ENABLED, default=now[OPT_NOTIFY_ENABLED]): selector.BooleanSelector(),
                     vol.Optional(OPT_NOTIFY_TARGETS, default=current): selector.SelectSelector(
                         selector.SelectSelectorConfig(options=targets, multiple=True, mode=selector.SelectSelectorMode.LIST)
                     ),
-                    vol.Required(OPT_NOTIFY_PERSISTENT, default=opts.get(OPT_NOTIFY_PERSISTENT, True)): selector.BooleanSelector(),
-                    vol.Required(OPT_NOTIFY_EVENTS, default=opts.get(OPT_NOTIFY_EVENTS, DEFAULT_NOTIFY_EVENTS)): selector.SelectSelector(
+                    vol.Required(OPT_NOTIFY_PERSISTENT, default=now[OPT_NOTIFY_PERSISTENT]): selector.BooleanSelector(),
+                    vol.Required(OPT_NOTIFY_EVENTS, default=now[OPT_NOTIFY_EVENTS]): selector.SelectSelector(
                         selector.SelectSelectorConfig(options=list(NOTIFY_EVENTS), multiple=True, mode=selector.SelectSelectorMode.LIST,
                                                       translation_key="notify_events")
                     ),
-                    vol.Required(OPT_DELTA_MV, default=opts.get(OPT_DELTA_MV, DEFAULT_DELTA_MV)): num(10, 500, 5, "mV"),
-                    vol.Required(OPT_TEMP_HIGH, default=opts.get(OPT_TEMP_HIGH, DEFAULT_TEMP_HIGH)): num(30, 80, 1, "°C"),
-                    vol.Required(OPT_TEMP_LOW, default=opts.get(OPT_TEMP_LOW, DEFAULT_TEMP_LOW)): num(-20, 20, 1, "°C"),
-                    vol.Required(OPT_SOC_LOW, default=opts.get(OPT_SOC_LOW, DEFAULT_SOC_LOW)): num(0, 50, 1, "%"),
-                    vol.Required(OPT_NOTIFY_RESOLVED, default=opts.get(OPT_NOTIFY_RESOLVED, True)): selector.BooleanSelector(),
+                    vol.Required(OPT_NOTIFY_RESOLVED, default=now[OPT_NOTIFY_RESOLVED]): selector.BooleanSelector(),
                     vol.Optional("send_test", default=False): selector.BooleanSelector(),
                 }
             ),
             description_placeholders={"count": str(len(targets))},
         )
+
+    async def async_step_limits(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self._save(user_input)
+        return self._page("limits", (OPT_SOC_LOW, OPT_SOC_HIGH, OPT_RESERVE_SOC, OPT_DELTA_MV, OPT_CELL_LOW, OPT_CELL_HIGH,
+                                     OPT_TEMP_HIGH, OPT_TEMP_LOW, OPT_SPREAD, OPT_CURRENT_HIGH, OPT_FULL_DAYS, OPT_SOH_LOW))
+
+    async def async_step_quiet(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self._save(user_input)
+        return self._page("quiet", (OPT_QUIET, OPT_QUIET_START, OPT_QUIET_END, OPT_QUIET_CRITICAL, OPT_CRITICAL_PUSH,
+                                    OPT_REMIND_HOURS, OPT_DAILY_REPORT, OPT_WEEKLY_REPORT, OPT_REPORT_TIME,
+                                    OPT_AUTO_BACKUP, OPT_FIRMWARE_CHECK))
 
     async def async_step_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:

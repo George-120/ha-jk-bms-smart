@@ -1,0 +1,26 @@
+name: Auto release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/jk_bms_smart/manifest.json
+      - release-notes/**
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish a release for a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('custom_components/jk_bms_smart/manifest.json'))['version'])")
+          NOTES="release-notes/v$VERSION.md"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "v$VERSION exists"; exit 0; fi
+          test -f "$NOTES" || { echo "No $NOTES, nothing to publish"; exit 0; }
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "JK BMS Smart $VERSION" --notes-file "$NOTES"

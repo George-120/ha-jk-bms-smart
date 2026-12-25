@@ -84,7 +84,9 @@
           "names": "Names of the packs",
           "settings": "Update interval",
           "notifications": "Notifications",
-          "rescan": "Search for BMS units again"
+          "rescan": "Search for BMS units again",
+          "limits": "Limits",
+          "quiet": "Quiet hours, reports, automation"
         }
       },
       "settings": {
@@ -103,12 +105,9 @@
           "notify_targets": "Send to (phones)",
           "notify_persistent": "Also show in Home Assistant notifications",
           "notify_events": "Notify about",
-          "alert_delta_mv": "Cell difference above",
-          "alert_temp_high": "Temperature above",
-          "alert_temp_low": "Temperature below",
-          "alert_soc_low": "Battery bank below (0 = off)",
           "notify_resolved": "Also tell me when it is solved",
-          "send_test": "Send a test message now"
+          "send_test": "Send a test message now",
+          "notify_enabled": "Send notifications to phones"
         }
       },
       "names": {
@@ -144,6 +143,41 @@
       "dashboard": {
         "title": "Create dashboard",
         "description": "Adds a dashboard \"Home battery\" to the sidebar with the battery bank and every pack with its cells. Your own dashboards are never changed. Press again later to refresh it. {error}"
+      },
+      "limits": {
+        "title": "Limits",
+        "description": "When should something count as a warning?",
+        "data": {
+          "alert_soc_low": "Almost empty below (bank)",
+          "alert_soc_high": "Well charged above",
+          "reserve_soc": "Reserve to keep in the battery",
+          "alert_delta_mv": "Cell difference above",
+          "alert_cell_low": "Cell too low below",
+          "alert_cell_high": "Cell too high above",
+          "alert_temp_high": "Too warm above",
+          "alert_temp_low": "Too cold below",
+          "alert_soc_spread": "Charge difference between packs above",
+          "alert_current_high": "Current per pack above",
+          "alert_full_days": "Full charge overdue after",
+          "alert_soh_low": "State of health below"
+        }
+      },
+      "quiet": {
+        "title": "Quiet hours, reports and automation",
+        "description": "Held messages arrive as one summary when the quiet time is over.",
+        "data": {
+          "quiet_hours": "Use quiet hours",
+          "quiet_start": "Quiet from",
+          "quiet_end": "Quiet until",
+          "quiet_allow_critical": "Urgent alarms still come through",
+          "critical_push": "Urgent alarms with sound, also on silent",
+          "remind_hours": "Repeat urgent alarms every (0 = once)",
+          "daily_report": "Daily report",
+          "weekly_report": "Weekly report on Sunday",
+          "report_time": "Report at",
+          "daily_backup": "Back up BMS settings automatically when they change",
+          "firmware_check": "Check for new JK firmware"
+        }
       }
     },
     "progress": {
@@ -328,6 +362,103 @@
       },
       "cell_delta_max_today": {
         "name": "Largest cell difference today"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "idle": "Idle",
+          "charging": "Charging",
+          "discharging": "Discharging"
+        }
+      },
+      "c_rate": {
+        "name": "C-rate"
+      },
+      "temperature_max": {
+        "name": "Highest temperature"
+      },
+      "charged_today": {
+        "name": "Charged today"
+      },
+      "discharged_today": {
+        "name": "Discharged today"
+      },
+      "peak_charge_today": {
+        "name": "Peak charge power today"
+      },
+      "peak_discharge_today": {
+        "name": "Peak discharge power today"
+      },
+      "soc_min_today": {
+        "name": "Lowest charge today"
+      },
+      "soc_max_today": {
+        "name": "Highest charge today"
+      },
+      "last_full": {
+        "name": "Last full charge"
+      },
+      "days_since_full": {
+        "name": "Days since full"
+      },
+      "available_energy": {
+        "name": "Available above reserve"
+      },
+      "resistance_max": {
+        "name": "Highest wire resistance"
+      },
+      "resistance_max_cell": {
+        "name": "Cell with highest resistance"
+      },
+      "bank_status": {
+        "name": "Status",
+        "state": {
+          "idle": "Idle",
+          "charging": "Charging",
+          "discharging": "Discharging"
+        }
+      },
+      "bank_c_rate": {
+        "name": "C-rate"
+      },
+      "bank_temperature_min": {
+        "name": "Lowest temperature"
+      },
+      "bank_charged_today": {
+        "name": "Charged today"
+      },
+      "bank_discharged_today": {
+        "name": "Discharged today"
+      },
+      "bank_peak_charge_today": {
+        "name": "Peak charge power today"
+      },
+      "bank_peak_discharge_today": {
+        "name": "Peak discharge power today"
+      },
+      "bank_soc_min_today": {
+        "name": "Lowest charge today"
+      },
+      "bank_soc_max_today": {
+        "name": "Highest charge today"
+      },
+      "bank_efficiency": {
+        "name": "Round-trip efficiency (30 days)"
+      },
+      "bank_available_energy": {
+        "name": "Available above reserve"
+      },
+      "bank_time_to_reserve": {
+        "name": "Time until reserve"
+      },
+      "bank_weakest_pack": {
+        "name": "Lowest pack"
+      },
+      "bank_days_since_full": {
+        "name": "Days since full"
+      },
+      "bank_firmware_updates": {
+        "name": "Firmware updates available"
       }
     },
     "binary_sensor": {
@@ -360,6 +491,33 @@
       },
       "settings_mismatch": {
         "name": "Pack settings differ"
+      },
+      "bank_charging": {
+        "name": "Charging"
+      },
+      "bank_discharging": {
+        "name": "Discharging"
+      },
+      "bank_full": {
+        "name": "Full"
+      },
+      "bank_low": {
+        "name": "Almost empty"
+      },
+      "delta_warning": {
+        "name": "Cell difference warning"
+      },
+      "temperature_warning": {
+        "name": "Temperature warning"
+      },
+      "cell_warning": {
+        "name": "Cell voltage warning"
+      },
+      "current_warning": {
+        "name": "High current warning"
+      },
+      "full_charge_needed": {
+        "name": "Full charge needed"
       }
     },
     "switch": {
@@ -371,6 +529,27 @@
       },
       "balance_switch": {
         "name": "Balancer"
+      },
+      "notify_enabled": {
+        "name": "Phone notifications"
+      },
+      "quiet_hours": {
+        "name": "Quiet hours"
+      },
+      "critical_push": {
+        "name": "Urgent alarms break silent mode"
+      },
+      "daily_report": {
+        "name": "Daily report"
+      },
+      "weekly_report": {
+        "name": "Weekly report (Sunday)"
+      },
+      "daily_backup": {
+        "name": "Automatic settings backup"
+      },
+      "firmware_check": {
+        "name": "Firmware check"
       }
     },
     "number": {
@@ -460,6 +639,53 @@
       },
       "set_smart_sleep_voltage": {
         "name": "Smart sleep voltage"
+      },
+      "reserve_soc": {
+        "name": "Reserve to keep"
+      },
+      "alert_soc_low": {
+        "name": "Alert: almost empty below"
+      },
+      "alert_soc_high": {
+        "name": "Alert: well charged above"
+      },
+      "alert_delta_mv": {
+        "name": "Alert: cell difference above"
+      },
+      "alert_temp_high": {
+        "name": "Alert: too warm above"
+      }
+    },
+    "button": {
+      "test_notification": {
+        "name": "Send test notification"
+      },
+      "report_day": {
+        "name": "Send daily report now"
+      },
+      "report_week": {
+        "name": "Send weekly report now"
+      },
+      "mute_8h": {
+        "name": "Quiet for 8 hours"
+      },
+      "unmute": {
+        "name": "Notifications on again"
+      },
+      "backup_all": {
+        "name": "Back up all packs"
+      },
+      "check_firmware": {
+        "name": "Check firmware now"
+      },
+      "refresh_info": {
+        "name": "Read device info again"
+      },
+      "backup": {
+        "name": "Back up settings"
+      },
+      "reset_statistics": {
+        "name": "Reset weakest-cell statistics"
       }
     },
     "update": {
@@ -573,6 +799,44 @@
         }
       }
     },
+    "send_report": {
+      "name": "Send battery report",
+      "description": "Sends the day or week report now.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Battery bank",
+          "description": "Empty = all."
+        },
+        "period": {
+          "name": "Period",
+          "description": "Day or week."
+        }
+      }
+    },
+    "mute_notifications": {
+      "name": "Quiet for a while",
+      "description": "Holds non-urgent messages for some hours (0 = on again).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Battery bank",
+          "description": "Empty = all."
+        },
+        "hours": {
+          "name": "Hours",
+          "description": "How long."
+        }
+      }
+    },
+    "test_notification": {
+      "name": "Send test notification",
+      "description": "Sends a test message to the chosen phones.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Battery bank",
+          "description": "Empty = all."
+        }
+      }
+    },
     "create_dashboard": {
       "name": "Create dashboard",
       "description": "Adds or refreshes the JK BMS Smart dashboard (administrators only).",
@@ -587,6 +851,19 @@
   "selector": {
     "notify_events": {
       "options": {
+        "soc_high": "Battery well charged",
+        "full": "Battery full",
+        "charge_blocked": "Charging switched off by the BMS",
+        "discharge_blocked": "Discharging switched off by the BMS",
+        "cell_low": "A cell is too low",
+        "cell_high": "A cell is too high",
+        "spread": "Packs differ in charge",
+        "current_high": "High current",
+        "heating": "Heater on",
+        "full_overdue": "Not fully charged for a long time",
+        "soh_low": "State of health low",
+        "firmware": "New JK firmware available",
+        "settings_changed": "A BMS setting was changed",
         "offline": "Pack or RS485 connection offline",
         "alarm": "BMS alarms (protection tripped)",
         "delta": "Cells drift apart",

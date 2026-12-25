@@ -242,12 +242,42 @@ SENSORS = {
     "time_to_empty": t("Time to empty", "Tijd tot leeg", "Zeit bis leer"),
     "weakest_cell": t("Weakest cell", "Zwakste cel", "Schwächste Zelle"),
     "cell_delta_max_today": t("Largest cell difference today", "Grootste celverschil vandaag", "Größte Zelldifferenz heute"),
+    'status': t('Status', 'Status', 'Status'),
+    'c_rate': t('C-rate', 'C-waarde', 'C-Rate'),
+    'temperature_max': t('Highest temperature', 'Hoogste temperatuur', 'Höchste Temperatur'),
+    'charged_today': t('Charged today', 'Vandaag geladen', 'Heute geladen'),
+    'discharged_today': t('Discharged today', 'Vandaag ontladen', 'Heute entladen'),
+    'peak_charge_today': t('Peak charge power today', 'Piek laden vandaag', 'Spitze Laden heute'),
+    'peak_discharge_today': t('Peak discharge power today', 'Piek ontladen vandaag', 'Spitze Entladen heute'),
+    'soc_min_today': t('Lowest charge today', 'Laagste lading vandaag', 'Niedrigste Ladung heute'),
+    'soc_max_today': t('Highest charge today', 'Hoogste lading vandaag', 'Höchste Ladung heute'),
+    'last_full': t('Last full charge', 'Laatst vol geladen', 'Zuletzt voll geladen'),
+    'days_since_full': t('Days since full', 'Dagen sinds vol', 'Tage seit voll'),
+    'available_energy': t('Available above reserve', 'Beschikbaar boven reserve', 'Verfügbar über Reserve'),
+    'resistance_max': t('Highest wire resistance', 'Hoogste draadweerstand', 'Höchster Leitungswiderstand'),
+    'resistance_max_cell': t('Cell with highest resistance', 'Cel met hoogste weerstand', 'Zelle mit höchstem Widerstand'),
+    'bank_status': t('Status', 'Status', 'Status'),
+    'bank_c_rate': t('C-rate', 'C-waarde', 'C-Rate'),
+    'bank_temperature_min': t('Lowest temperature', 'Laagste temperatuur', 'Niedrigste Temperatur'),
+    'bank_charged_today': t('Charged today', 'Vandaag geladen', 'Heute geladen'),
+    'bank_discharged_today': t('Discharged today', 'Vandaag ontladen', 'Heute entladen'),
+    'bank_peak_charge_today': t('Peak charge power today', 'Piek laden vandaag', 'Spitze Laden heute'),
+    'bank_peak_discharge_today': t('Peak discharge power today', 'Piek ontladen vandaag', 'Spitze Entladen heute'),
+    'bank_soc_min_today': t('Lowest charge today', 'Laagste lading vandaag', 'Niedrigste Ladung heute'),
+    'bank_soc_max_today': t('Highest charge today', 'Hoogste lading vandaag', 'Höchste Ladung heute'),
+    'bank_efficiency': t('Round-trip efficiency (30 days)', 'Rendement (30 dagen)', 'Wirkungsgrad (30 Tage)'),
+    'bank_available_energy': t('Available above reserve', 'Beschikbaar boven reserve', 'Verfügbar über Reserve'),
+    'bank_time_to_reserve': t('Time until reserve', 'Tijd tot reserve', 'Zeit bis Reserve'),
+    'bank_weakest_pack': t('Lowest pack', 'Leegste pakket', 'Leerstes Pack'),
+    'bank_days_since_full': t('Days since full', 'Dagen sinds vol', 'Tage seit voll'),
+    'bank_firmware_updates': t('Firmware updates available', 'Firmware-updates beschikbaar', 'Firmware-Updates verfügbar'),
 }
 BALANCE_STATES = {
     "off": t("Idle", "Rust", "Ruhe"),
     "charging": t("Moving charge (charging)", "Verplaatst lading (laden)", "Verschiebt Ladung (Laden)"),
     "discharging": t("Moving charge (discharging)", "Verplaatst lading (ontladen)", "Verschiebt Ladung (Entladen)"),
 }
+STATUS_STATES = {"idle": t("Idle", "Rust", "Ruhe"), "charging": t("Charging", "Laden", "Lädt"), "discharging": t("Discharging", "Ontladen", "Entlädt")}
 BINARY = {
     "online": t("Connected", "Verbonden", "Verbunden"),
     "charging_enabled": t("Charging allowed", "Laden toegestaan", "Laden erlaubt"),
@@ -259,11 +289,27 @@ BINARY = {
     "problem": t("Problem", "Probleem", "Problem"),
     "bank_problem": t("Problem", "Probleem", "Problem"),
     "settings_mismatch": t("Pack settings differ", "Instellingen verschillen per pakket", "Pack-Einstellungen unterschiedlich"),
+    'bank_charging': t('Charging', 'Aan het laden', 'Lädt'),
+    'bank_discharging': t('Discharging', 'Aan het ontladen', 'Entlädt'),
+    'bank_full': t('Full', 'Vol', 'Voll'),
+    'bank_low': t('Almost empty', 'Bijna leeg', 'Fast leer'),
+    'delta_warning': t('Cell difference warning', 'Waarschuwing celverschil', 'Warnung Zelldifferenz'),
+    'temperature_warning': t('Temperature warning', 'Waarschuwing temperatuur', 'Warnung Temperatur'),
+    'cell_warning': t('Cell voltage warning', 'Waarschuwing celspanning', 'Warnung Zellspannung'),
+    'current_warning': t('High current warning', 'Waarschuwing hoge stroom', 'Warnung hoher Strom'),
+    'full_charge_needed': t('Full charge needed', 'Vol laden nodig', 'Vollladung nötig'),
 }
 SWITCHES = {
     "charge_switch": t("Charging", "Laden", "Laden"),
     "discharge_switch": t("Discharging", "Ontladen", "Entladen"),
     "balance_switch": t("Balancer", "Balanceren", "Balancer"),
+    'notify_enabled': t('Phone notifications', 'Telefoonmeldingen', 'Handy-Benachrichtigungen'),
+    'quiet_hours': t('Quiet hours', 'Stille uren', 'Ruhezeiten'),
+    'critical_push': t('Urgent alarms break silent mode', 'Spoedalarmen door stille stand', 'Notfallalarme trotz Stumm'),
+    'daily_report': t('Daily report', 'Dagrapport', 'Tagesbericht'),
+    'weekly_report': t('Weekly report (Sunday)', 'Weekrapport (zondag)', 'Wochenbericht (Sonntag)'),
+    'daily_backup': t('Automatic settings backup', 'Automatische instellingen-back-up', 'Automatische Einstellungssicherung'),
+    'firmware_check': t('Firmware check', 'Firmwarecontrole', 'Firmware-Prüfung'),
 }
 import sys  # noqa: E402
 
@@ -271,6 +317,25 @@ sys.path.insert(0, str(ROOT))
 from labels import SETTING_LABELS  # noqa: E402
 
 NUMBERS = {f"set_{k}": t(*v) for k, v in SETTING_LABELS.items() if not k.endswith("_switch")}
+NUMBERS.update({
+    'reserve_soc': t('Reserve to keep', 'Reserve om te bewaren', 'Reserve behalten'),
+    'alert_soc_low': t('Alert: almost empty below', 'Melding: bijna leeg onder', 'Meldung: fast leer unter'),
+    'alert_soc_high': t('Alert: well charged above', 'Melding: goed gevuld boven', 'Meldung: gut geladen über'),
+    'alert_delta_mv': t('Alert: cell difference above', 'Melding: celverschil boven', 'Meldung: Zelldifferenz über'),
+    'alert_temp_high': t('Alert: too warm above', 'Melding: te warm boven', 'Meldung: zu warm über'),
+})
+BUTTONS = {
+    'test_notification': t('Send test notification', 'Testmelding sturen', 'Testnachricht senden'),
+    'report_day': t('Send daily report now', 'Dagrapport nu sturen', 'Tagesbericht jetzt senden'),
+    'report_week': t('Send weekly report now', 'Weekrapport nu sturen', 'Wochenbericht jetzt senden'),
+    'mute_8h': t('Quiet for 8 hours', '8 uur stil', '8 Stunden stumm'),
+    'unmute': t('Notifications on again', 'Meldingen weer aan', 'Benachrichtigungen wieder an'),
+    'backup_all': t('Back up all packs', 'Back-up van alle pakketten', 'Alle Packs sichern'),
+    'check_firmware': t('Check firmware now', 'Nu op firmware controleren', 'Jetzt Firmware prüfen'),
+    'refresh_info': t('Read device info again', 'Apparaatinfo opnieuw uitlezen', 'Geräteinfo neu lesen'),
+    'backup': t('Back up settings', 'Instellingen back-uppen', 'Einstellungen sichern'),
+    'reset_statistics': t('Reset weakest-cell statistics', 'Zwakste-cel-statistiek wissen', 'Schwächste-Zelle-Statistik löschen'),
+}
 EXCEPTIONS = {
     "port_busy": t(
         "The RS485 port is in use ({error}). Stop the add-on or program that uses it.",
@@ -343,6 +408,27 @@ SERVICES = {
         ),
         "fields": {"entity_id": {"name": t("Pack or bank", "Pakket of bank", "Pack oder Bank"), "description": t("Any JK BMS Smart entity.", "Een JK BMS Smart-entiteit.", "Eine JK-BMS-Smart-Entität.")}},
     },
+    "send_report": {
+        "name": t("Send battery report", "Accurapport sturen", "Akkubericht senden"),
+        "description": t("Sends the day or week report now.", "Stuurt nu het dag- of weekrapport.", "Sendet jetzt den Tages- oder Wochenbericht."),
+        "fields": {
+            "config_entry_id": {"name": t("Battery bank", "Accubank", "Akkubank"), "description": t("Empty = all.", "Leeg = alle.", "Leer = alle.")},
+            "period": {"name": t("Period", "Periode", "Zeitraum"), "description": t("Day or week.", "Dag of week.", "Tag oder Woche.")},
+        },
+    },
+    "mute_notifications": {
+        "name": t("Quiet for a while", "Een tijdje stil", "Eine Weile stumm"),
+        "description": t("Holds non-urgent messages for some hours (0 = on again).", "Houdt niet-dringende meldingen een aantal uren vast (0 = weer aan).", "Hält nicht dringende Meldungen einige Stunden zurück (0 = wieder an)."),
+        "fields": {
+            "config_entry_id": {"name": t("Battery bank", "Accubank", "Akkubank"), "description": t("Empty = all.", "Leeg = alle.", "Leer = alle.")},
+            "hours": {"name": t("Hours", "Uren", "Stunden"), "description": t("How long.", "Hoe lang.", "Wie lange.")},
+        },
+    },
+    "test_notification": {
+        "name": t("Send test notification", "Testmelding sturen", "Testnachricht senden"),
+        "description": t("Sends a test message to the chosen phones.", "Stuurt een testbericht naar de gekozen telefoons.", "Sendet eine Testnachricht an die gewählten Handys."),
+        "fields": {"config_entry_id": {"name": t("Battery bank", "Accubank", "Akkubank"), "description": t("Empty = all.", "Leeg = alle.", "Leer = alle.")}},
+    },
     "create_dashboard": {
         "name": t("Create dashboard", "Dashboard aanmaken", "Dashboard erstellen"),
         "description": t(
@@ -359,6 +445,13 @@ SERVICES = {
     }
 }
 
+
+OPTIONS["step"]["limits"] = {"title": t("Limits", "Grenswaarden", "Grenzwerte"), "description": t("When should something count as a warning?", "Wanneer is iets een waarschuwing?", "Wann gilt etwas als Warnung?"), "data": {'alert_soc_low': t('Almost empty below (bank)', 'Bijna leeg onder (bank)', 'Fast leer unter (Bank)'), 'alert_soc_high': t('Well charged above', 'Goed gevuld boven', 'Gut geladen über'), 'reserve_soc': t('Reserve to keep in the battery', 'Reserve om in de accu te houden', 'Reserve im Akku behalten'), 'alert_delta_mv': t('Cell difference above', 'Celverschil boven', 'Zelldifferenz über'), 'alert_cell_low': t('Cell too low below', 'Cel te laag onder', 'Zelle zu niedrig unter'), 'alert_cell_high': t('Cell too high above', 'Cel te hoog boven', 'Zelle zu hoch über'), 'alert_temp_high': t('Too warm above', 'Te warm boven', 'Zu warm über'), 'alert_temp_low': t('Too cold below', 'Te koud onder', 'Zu kalt unter'), 'alert_soc_spread': t('Charge difference between packs above', 'Ladingsverschil tussen pakketten boven', 'Ladungsdifferenz der Packs über'), 'alert_current_high': t('Current per pack above', 'Stroom per pakket boven', 'Strom je Pack über'), 'alert_full_days': t('Full charge overdue after', 'Vol laden nodig na', 'Vollladung fällig nach'), 'alert_soh_low': t('State of health below', 'Gezondheid onder', 'Gesundheit unter')}}
+OPTIONS["step"]["quiet"] = {"title": t("Quiet hours, reports and automation", "Stille uren, rapporten en automatisch", "Ruhezeiten, Berichte und Automatik"), "description": t("Held messages arrive as one summary when the quiet time is over.", "Vastgehouden meldingen komen na de stilte als één overzicht.", "Zurückgehaltene Meldungen kommen danach gesammelt."), "data": {'quiet_hours': t('Use quiet hours', 'Stille uren gebruiken', 'Ruhezeiten nutzen'), 'quiet_start': t('Quiet from', 'Stil vanaf', 'Ruhe ab'), 'quiet_end': t('Quiet until', 'Stil tot', 'Ruhe bis'), 'quiet_allow_critical': t('Urgent alarms still come through', 'Dringende alarmen komen toch door', 'Dringende Alarme kommen trotzdem'), 'critical_push': t('Urgent alarms with sound, also on silent', 'Dringende alarmen met geluid, ook op stil', 'Dringende Alarme mit Ton, auch stumm'), 'remind_hours': t('Repeat urgent alarms every (0 = once)', 'Dringende alarmen herhalen om de (0 = één keer)', 'Dringende Alarme wiederholen alle (0 = einmal)'), 'daily_report': t('Daily report', 'Dagrapport', 'Tagesbericht'), 'weekly_report': t('Weekly report on Sunday', 'Weekrapport op zondag', 'Wochenbericht am Sonntag'), 'report_time': t('Report at', 'Rapport om', 'Bericht um'), 'daily_backup': t('Back up BMS settings automatically when they change', 'BMS-instellingen automatisch back-uppen als ze wijzigen', 'BMS-Einstellungen bei Änderung automatisch sichern'), 'firmware_check': t('Check for new JK firmware', 'Controleren op nieuwe JK-firmware', 'Auf neue JK-Firmware prüfen')}}
+OPTIONS["step"]["init"].setdefault("menu_options", {}).update({"limits": t("Limits", "Grenswaarden", "Grenzwerte"), "quiet": t("Quiet hours, reports, automation", "Stille uren, rapporten, automatisch", "Ruhezeiten, Berichte, Automatik")})
+OPTIONS["step"]["notifications"]["data"]["notify_enabled"] = t("Send notifications to phones", "Meldingen naar telefoons sturen", "Benachrichtigungen an Handys senden")
+for _k in ("alert_delta_mv", "alert_temp_high", "alert_temp_low", "alert_soc_low"):
+    OPTIONS["step"]["notifications"]["data"].pop(_k, None)
 
 def pick(node, lang):
     if isinstance(node, dict):
@@ -378,6 +471,19 @@ OPTIONS["step"]["names"]["data"] = dict(NAME_FIELDS)
 
 SELECTOR = {
     "notify_events": {"options": {
+        'soc_high': t('Battery well charged', 'Accu goed gevuld', 'Akku gut geladen'),
+        'full': t('Battery full', 'Accu vol', 'Akku voll'),
+        'charge_blocked': t('Charging switched off by the BMS', 'Laden door de BMS uitgezet', 'Laden vom BMS abgeschaltet'),
+        'discharge_blocked': t('Discharging switched off by the BMS', 'Ontladen door de BMS uitgezet', 'Entladen vom BMS abgeschaltet'),
+        'cell_low': t('A cell is too low', 'Een cel staat te laag', 'Eine Zelle ist zu niedrig'),
+        'cell_high': t('A cell is too high', 'Een cel staat te hoog', 'Eine Zelle ist zu hoch'),
+        'spread': t('Packs differ in charge', 'Pakketten verschillen in lading', 'Packs unterschiedlich geladen'),
+        'current_high': t('High current', 'Hoge stroom', 'Hoher Strom'),
+        'heating': t('Heater on', 'Verwarming aan', 'Heizung an'),
+        'full_overdue': t('Not fully charged for a long time', 'Lang niet vol geladen', 'Lange nicht vollgeladen'),
+        'soh_low': t('State of health low', 'Gezondheid gedaald', 'Gesundheit niedrig'),
+        'firmware': t('New JK firmware available', 'Nieuwe JK-firmware beschikbaar', 'Neue JK-Firmware verfügbar'),
+        'settings_changed': t('A BMS setting was changed', 'Een BMS-instelling is gewijzigd', 'Eine BMS-Einstellung wurde geändert'),
         "offline": t("Pack or RS485 connection offline", "Pakket of RS485-verbinding offline", "Pack oder RS485-Verbindung offline"),
         "alarm": t("BMS alarms (protection tripped)", "BMS-alarmen (beveiliging aangesproken)", "BMS-Alarme (Schutz ausgelöst)"),
         "delta": t("Cells drift apart", "Cellen lopen uit elkaar", "Zellen driften auseinander"),
@@ -417,12 +523,14 @@ ISSUES = {
 def build(lang: str) -> dict:
     sensor = {k: {"name": v} for k, v in SENSORS.items()}
     sensor["balance_state"]["state"] = BALANCE_STATES
+    sensor["status"]["state"] = sensor["bank_status"]["state"] = STATUS_STATES
     out = {
         "config": CONFIG,
         "options": OPTIONS,
         "entity": {"sensor": sensor, "binary_sensor": {k: {"name": v} for k, v in BINARY.items()},
                    "switch": {k: {"name": v} for k, v in SWITCHES.items()},
                    "number": {k: {"name": v} for k, v in NUMBERS.items()},
+                   "button": {k: {"name": v} for k, v in BUTTONS.items()},
                    "update": {"firmware": {"name": t("Firmware", "Firmware", "Firmware")}}},
         "exceptions": {k: {"message": v} for k, v in EXCEPTIONS.items()},
         "services": SERVICES,

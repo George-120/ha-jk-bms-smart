@@ -47,6 +47,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: JkBmsConfigEntry, async_
     entities: list[BinarySensorEntity] = [JkBankProblem(manager), JkSettingsMismatch(manager)]
     for unit in manager.units:
         entities += [JkUnitBinary(manager, d, unit.address) for d in UNIT_BINARY]
+    entities += [JkBankState(manager, key) for key in BANK_STATES]
+    entities += [JkUnitWarning(manager, key, u.address) for u in manager.units for key in UNIT_WARNINGS]
     async_add_entities(entities)
 
 
@@ -117,3 +119,46 @@ class JkSettingsMismatch(JkEntity, BinarySensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         diff = self.manager.settings_mismatch()
         return {"settings": {self.manager.setting_label(k): v for k, v in diff.items()}, "keys": list(diff)}
+
+
+BANK_STATES: dict[str, tuple] = {
+    "bank_charging": (BinarySensorDeviceClass.BATTERY_CHARGING, "mdi:battery-charging", lambda m, b: b.get("status") == "charging"),
+    "bank_discharging": (None, "mdi:battery-arrow-down-outline", lambda m, b: b.get("status") == "discharging"),
+    "bank_full": (None, "mdi:battery-check", lambda m, b: "full" in m.alerts.active()),
+    "bank_low": (BinarySensorDeviceClass.BATTERY, None, lambda m, b: "soc_low" in m.alerts.active()),
+}
+# key -> the alert conditions behind it
+UNIT_WARNINGS: dict[str, tuple[str, ...]] = {
+    "delta_warning": ("delta",),
+    "temperature_warning": ("temp_high", "temp_low"),
+    "cell_warning": ("cell_low", "cell_high"),
+    "current_warning": ("current_high",),
+    "full_charge_needed": ("full_overdue",),
+}
+
+
+class JkBankState(JkEntity, BinarySensorEntity):
+    def __init__(self, manager: JkBmsManager, key: str) -> None:
+        super().__init__(manager, key, None)
+        device_class, icon, self._value = BANK_STATES[key]
+        self._attr_device_class = device_class
+        if icon:
+            self._attr_icon = icon
+
+    @property
+    def is_on(self) -> bool:
+        return self._value(self.manager, self.manager.bank())
+
+
+class JkUnitWarning(JkEntity, BinarySensorEntity):
+    """Follows the alert limits (also when you do not want a message for it)."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, manager: JkBmsManager, key: str, address: int) -> None:
+        super().__init__(manager, key, address)
+
+    @property
+    def is_on(self) -> bool:
+        active = self.manager.alerts.active()
+        return any(f"{name}:{self.address}" in active for name in UNIT_WARNINGS[self.key])

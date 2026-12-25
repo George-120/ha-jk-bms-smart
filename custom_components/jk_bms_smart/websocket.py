@@ -9,7 +9,12 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
-from .const import DOMAIN
+from .const import (
+    DOMAIN,
+    NOTIFY_EVENTS,
+    NUMBER_LIMITS,
+)
+from .options import clean_options, current_options, notify_targets
 
 
 def _resolve(hass: HomeAssistant, entity_id: str):  # noqa: ANN202
@@ -28,6 +33,9 @@ def _resolve(hass: HomeAssistant, entity_id: str):  # noqa: ANN202
 def async_register_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_health)
     websocket_api.async_register_command(hass, ws_backups)
+    websocket_api.async_register_command(hass, ws_notify_get)
+    websocket_api.async_register_command(hass, ws_notify_set)
+    websocket_api.async_register_command(hass, ws_notify_action)
 
 
 @websocket_api.websocket_command(
@@ -56,3 +64,65 @@ async def ws_backups(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         connection.send_error(msg["id"], "not_found", "Not a JK BMS Smart entity")
         return
     connection.send_result(msg["id"], {"backups": await manager.async_list_backups()})
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/notify_get", vol.Required("entity_id"): str})
+@websocket_api.require_admin
+@callback
+def ws_notify_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    manager, _address = _resolve(hass, msg["entity_id"])
+    if manager is None:
+        connection.send_error(msg["id"], "not_found", "Not a JK BMS Smart entity")
+        return
+    alerts = manager.alerts
+    connection.send_result(msg["id"], {
+        "options": current_options(manager.entry.options),
+        "limits": NUMBER_LIMITS,
+        "events": list(NOTIFY_EVENTS),
+        "targets": notify_targets(hass),
+        "log": alerts.log[-30:][::-1],
+        "active": alerts.active(),
+        "mute_until": alerts.mute_until if alerts.muted else 0,
+        "quiet_now": alerts.quiet_now(),
+    })
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/notify_set", vol.Required("entity_id"): str, vol.Required("options"): dict}
+)
+@websocket_api.require_admin
+@callback
+def ws_notify_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    manager, _address = _resolve(hass, msg["entity_id"])
+    if manager is None:
+        connection.send_error(msg["id"], "not_found", "Not a JK BMS Smart entity")
+        return
+    try:
+        changes = clean_options(msg["options"])
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid", str(err))
+        return
+    for key, value in changes.items():
+        manager.set_option(key, value)
+    connection.send_result(msg["id"], {"options": current_options({**manager.entry.options, **changes})})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/notify_action", vol.Required("entity_id"): str,
+     vol.Required("action"): vol.In(["test", "report_day", "report_week", "mute", "unmute"])}
+)
+@websocket_api.require_admin
+@callback
+def ws_notify_action(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    manager, _address = _resolve(hass, msg["entity_id"])
+    if manager is None:
+        connection.send_error(msg["id"], "not_found", "Not a JK BMS Smart entity")
+        return
+    action, sent = msg["action"], None
+    if action == "test":
+        sent = manager.alerts.test()
+    elif action.startswith("report_"):
+        manager.alerts.send_report(7 if action == "report_week" else 1)
+    else:
+        manager.alerts.mute(8 if action == "mute" else 0)
+    connection.send_result(msg["id"], {"sent": sent})

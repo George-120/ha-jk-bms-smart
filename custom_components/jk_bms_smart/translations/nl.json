@@ -84,7 +84,9 @@
           "names": "Namen van de pakketten",
           "settings": "Verversen",
           "notifications": "Meldingen",
-          "rescan": "Opnieuw zoeken naar BMS'en"
+          "rescan": "Opnieuw zoeken naar BMS'en",
+          "limits": "Grenswaarden",
+          "quiet": "Stille uren, rapporten, automatisch"
         }
       },
       "settings": {
@@ -103,12 +105,9 @@
           "notify_targets": "Sturen naar (telefoons)",
           "notify_persistent": "Ook tonen in de meldingen van Home Assistant",
           "notify_events": "Melden bij",
-          "alert_delta_mv": "Celverschil boven",
-          "alert_temp_high": "Temperatuur boven",
-          "alert_temp_low": "Temperatuur onder",
-          "alert_soc_low": "Accubank onder (0 = uit)",
           "notify_resolved": "Ook melden als het opgelost is",
-          "send_test": "Nu een testbericht sturen"
+          "send_test": "Nu een testbericht sturen",
+          "notify_enabled": "Meldingen naar telefoons sturen"
         }
       },
       "names": {
@@ -144,6 +143,41 @@
       "dashboard": {
         "title": "Dashboard aanmaken",
         "description": "Voegt een dashboard \"Thuisaccu\" toe aan de zijbalk met de accubank en elk pakket met zijn cellen. Je eigen dashboards worden nooit aangepast. Later nog eens drukken ververst het. {error}"
+      },
+      "limits": {
+        "title": "Grenswaarden",
+        "description": "Wanneer is iets een waarschuwing?",
+        "data": {
+          "alert_soc_low": "Bijna leeg onder (bank)",
+          "alert_soc_high": "Goed gevuld boven",
+          "reserve_soc": "Reserve om in de accu te houden",
+          "alert_delta_mv": "Celverschil boven",
+          "alert_cell_low": "Cel te laag onder",
+          "alert_cell_high": "Cel te hoog boven",
+          "alert_temp_high": "Te warm boven",
+          "alert_temp_low": "Te koud onder",
+          "alert_soc_spread": "Ladingsverschil tussen pakketten boven",
+          "alert_current_high": "Stroom per pakket boven",
+          "alert_full_days": "Vol laden nodig na",
+          "alert_soh_low": "Gezondheid onder"
+        }
+      },
+      "quiet": {
+        "title": "Stille uren, rapporten en automatisch",
+        "description": "Vastgehouden meldingen komen na de stilte als één overzicht.",
+        "data": {
+          "quiet_hours": "Stille uren gebruiken",
+          "quiet_start": "Stil vanaf",
+          "quiet_end": "Stil tot",
+          "quiet_allow_critical": "Dringende alarmen komen toch door",
+          "critical_push": "Dringende alarmen met geluid, ook op stil",
+          "remind_hours": "Dringende alarmen herhalen om de (0 = één keer)",
+          "daily_report": "Dagrapport",
+          "weekly_report": "Weekrapport op zondag",
+          "report_time": "Rapport om",
+          "daily_backup": "BMS-instellingen automatisch back-uppen als ze wijzigen",
+          "firmware_check": "Controleren op nieuwe JK-firmware"
+        }
       }
     },
     "progress": {
@@ -328,6 +362,103 @@
       },
       "cell_delta_max_today": {
         "name": "Grootste celverschil vandaag"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "idle": "Rust",
+          "charging": "Laden",
+          "discharging": "Ontladen"
+        }
+      },
+      "c_rate": {
+        "name": "C-waarde"
+      },
+      "temperature_max": {
+        "name": "Hoogste temperatuur"
+      },
+      "charged_today": {
+        "name": "Vandaag geladen"
+      },
+      "discharged_today": {
+        "name": "Vandaag ontladen"
+      },
+      "peak_charge_today": {
+        "name": "Piek laden vandaag"
+      },
+      "peak_discharge_today": {
+        "name": "Piek ontladen vandaag"
+      },
+      "soc_min_today": {
+        "name": "Laagste lading vandaag"
+      },
+      "soc_max_today": {
+        "name": "Hoogste lading vandaag"
+      },
+      "last_full": {
+        "name": "Laatst vol geladen"
+      },
+      "days_since_full": {
+        "name": "Dagen sinds vol"
+      },
+      "available_energy": {
+        "name": "Beschikbaar boven reserve"
+      },
+      "resistance_max": {
+        "name": "Hoogste draadweerstand"
+      },
+      "resistance_max_cell": {
+        "name": "Cel met hoogste weerstand"
+      },
+      "bank_status": {
+        "name": "Status",
+        "state": {
+          "idle": "Rust",
+          "charging": "Laden",
+          "discharging": "Ontladen"
+        }
+      },
+      "bank_c_rate": {
+        "name": "C-waarde"
+      },
+      "bank_temperature_min": {
+        "name": "Laagste temperatuur"
+      },
+      "bank_charged_today": {
+        "name": "Vandaag geladen"
+      },
+      "bank_discharged_today": {
+        "name": "Vandaag ontladen"
+      },
+      "bank_peak_charge_today": {
+        "name": "Piek laden vandaag"
+      },
+      "bank_peak_discharge_today": {
+        "name": "Piek ontladen vandaag"
+      },
+      "bank_soc_min_today": {
+        "name": "Laagste lading vandaag"
+      },
+      "bank_soc_max_today": {
+        "name": "Hoogste lading vandaag"
+      },
+      "bank_efficiency": {
+        "name": "Rendement (30 dagen)"
+      },
+      "bank_available_energy": {
+        "name": "Beschikbaar boven reserve"
+      },
+      "bank_time_to_reserve": {
+        "name": "Tijd tot reserve"
+      },
+      "bank_weakest_pack": {
+        "name": "Leegste pakket"
+      },
+      "bank_days_since_full": {
+        "name": "Dagen sinds vol"
+      },
+      "bank_firmware_updates": {
+        "name": "Firmware-updates beschikbaar"
       }
     },
     "binary_sensor": {
@@ -360,6 +491,33 @@
       },
       "settings_mismatch": {
         "name": "Instellingen verschillen per pakket"
+      },
+      "bank_charging": {
+        "name": "Aan het laden"
+      },
+      "bank_discharging": {
+        "name": "Aan het ontladen"
+      },
+      "bank_full": {
+        "name": "Vol"
+      },
+      "bank_low": {
+        "name": "Bijna leeg"
+      },
+      "delta_warning": {
+        "name": "Waarschuwing celverschil"
+      },
+      "temperature_warning": {
+        "name": "Waarschuwing temperatuur"
+      },
+      "cell_warning": {
+        "name": "Waarschuwing celspanning"
+      },
+      "current_warning": {
+        "name": "Waarschuwing hoge stroom"
+      },
+      "full_charge_needed": {
+        "name": "Vol laden nodig"
       }
     },
     "switch": {
@@ -371,6 +529,27 @@
       },
       "balance_switch": {
         "name": "Balanceren"
+      },
+      "notify_enabled": {
+        "name": "Telefoonmeldingen"
+      },
+      "quiet_hours": {
+        "name": "Stille uren"
+      },
+      "critical_push": {
+        "name": "Spoedalarmen door stille stand"
+      },
+      "daily_report": {
+        "name": "Dagrapport"
+      },
+      "weekly_report": {
+        "name": "Weekrapport (zondag)"
+      },
+      "daily_backup": {
+        "name": "Automatische instellingen-back-up"
+      },
+      "firmware_check": {
+        "name": "Firmwarecontrole"
       }
     },
     "number": {
@@ -460,6 +639,53 @@
       },
       "set_smart_sleep_voltage": {
         "name": "Slaapspanning"
+      },
+      "reserve_soc": {
+        "name": "Reserve om te bewaren"
+      },
+      "alert_soc_low": {
+        "name": "Melding: bijna leeg onder"
+      },
+      "alert_soc_high": {
+        "name": "Melding: goed gevuld boven"
+      },
+      "alert_delta_mv": {
+        "name": "Melding: celverschil boven"
+      },
+      "alert_temp_high": {
+        "name": "Melding: te warm boven"
+      }
+    },
+    "button": {
+      "test_notification": {
+        "name": "Testmelding sturen"
+      },
+      "report_day": {
+        "name": "Dagrapport nu sturen"
+      },
+      "report_week": {
+        "name": "Weekrapport nu sturen"
+      },
+      "mute_8h": {
+        "name": "8 uur stil"
+      },
+      "unmute": {
+        "name": "Meldingen weer aan"
+      },
+      "backup_all": {
+        "name": "Back-up van alle pakketten"
+      },
+      "check_firmware": {
+        "name": "Nu op firmware controleren"
+      },
+      "refresh_info": {
+        "name": "Apparaatinfo opnieuw uitlezen"
+      },
+      "backup": {
+        "name": "Instellingen back-uppen"
+      },
+      "reset_statistics": {
+        "name": "Zwakste-cel-statistiek wissen"
       }
     },
     "update": {
@@ -573,6 +799,44 @@
         }
       }
     },
+    "send_report": {
+      "name": "Accurapport sturen",
+      "description": "Stuurt nu het dag- of weekrapport.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Accubank",
+          "description": "Leeg = alle."
+        },
+        "period": {
+          "name": "Periode",
+          "description": "Dag of week."
+        }
+      }
+    },
+    "mute_notifications": {
+      "name": "Een tijdje stil",
+      "description": "Houdt niet-dringende meldingen een aantal uren vast (0 = weer aan).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Accubank",
+          "description": "Leeg = alle."
+        },
+        "hours": {
+          "name": "Uren",
+          "description": "Hoe lang."
+        }
+      }
+    },
+    "test_notification": {
+      "name": "Testmelding sturen",
+      "description": "Stuurt een testbericht naar de gekozen telefoons.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Accubank",
+          "description": "Leeg = alle."
+        }
+      }
+    },
     "create_dashboard": {
       "name": "Dashboard aanmaken",
       "description": "Maakt of ververst het JK BMS Smart-dashboard (alleen beheerders).",
@@ -587,6 +851,19 @@
   "selector": {
     "notify_events": {
       "options": {
+        "soc_high": "Accu goed gevuld",
+        "full": "Accu vol",
+        "charge_blocked": "Laden door de BMS uitgezet",
+        "discharge_blocked": "Ontladen door de BMS uitgezet",
+        "cell_low": "Een cel staat te laag",
+        "cell_high": "Een cel staat te hoog",
+        "spread": "Pakketten verschillen in lading",
+        "current_high": "Hoge stroom",
+        "heating": "Verwarming aan",
+        "full_overdue": "Lang niet vol geladen",
+        "soh_low": "Gezondheid gedaald",
+        "firmware": "Nieuwe JK-firmware beschikbaar",
+        "settings_changed": "Een BMS-instelling is gewijzigd",
         "offline": "Pakket of RS485-verbinding offline",
         "alarm": "BMS-alarmen (beveiliging aangesproken)",
         "delta": "Cellen lopen uit elkaar",
